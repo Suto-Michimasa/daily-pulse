@@ -1,4 +1,6 @@
 import { env } from "../../config/env.js";
+import { getFitbitTokens, saveFitbitTokens } from "../supabase.js";
+import { FitbitClient } from "./client.js";
 import type { FitbitOAuthTokenResponse } from "./types.js";
 
 const FITBIT_AUTH_URL = "https://www.fitbit.com/oauth2/authorize";
@@ -79,4 +81,43 @@ export async function refreshAccessToken(
   }
 
   return response.json() as Promise<FitbitOAuthTokenResponse>;
+}
+
+/**
+ * 有効な FitbitClient を取得
+ * トークンが期限切れの場合は自動的にリフレッシュ
+ */
+export async function getValidFitbitClient(): Promise<FitbitClient> {
+  const tokens = await getFitbitTokens();
+
+  if (!tokens) {
+    throw new Error(
+      "Fitbit tokens not found. Run 'pnpm auth-init' to authenticate."
+    );
+  }
+
+  const expiresAt = new Date(tokens.expires_at);
+  const now = new Date();
+
+  // 5分前に期限切れとみなす（バッファ）
+  const bufferMs = 5 * 60 * 1000;
+
+  if (expiresAt.getTime() - bufferMs <= now.getTime()) {
+    console.log("[Auth] Token expired, refreshing...");
+
+    const newTokens = await refreshAccessToken(tokens.refresh_token);
+
+    await saveFitbitTokens({
+      accessToken: newTokens.access_token,
+      refreshToken: newTokens.refresh_token,
+      expiresAt: new Date(Date.now() + newTokens.expires_in * 1000),
+      fitbitUserId: newTokens.user_id,
+      scope: newTokens.scope,
+    });
+
+    console.log("[Auth] Token refreshed successfully");
+    return new FitbitClient(newTokens.access_token);
+  }
+
+  return new FitbitClient(tokens.access_token);
 }

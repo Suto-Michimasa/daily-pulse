@@ -6,28 +6,48 @@
  * 処理内容:
  * 1. Fitbit API からデータ取得
  * 2. データを Supabase に保存
- * 3. 評価ロジックを適用
- * 4. Slack に通知
+ * 3. 評価ロジックを適用 (TODO: Phase 5)
+ * 4. Slack に通知 (TODO: Phase 6)
  */
 
-// TODO: Phase 4-6 で実装
+import "dotenv/config";
+import { getValidFitbitClient } from "../lib/fitbit/auth.js";
+import { fetchAndSaveData } from "../services/data-fetcher.js";
 
 async function main() {
   console.log("=== 日次バッチ処理 ===\n");
 
-  const today = new Date().toISOString().split("T")[0];
-  console.log("対象日:", today);
+  // 対象日を決定（引数があればその日、なければ今日）
+  const targetDate = process.argv[2] || new Date().toISOString().split("T")[0];
+  console.log("対象日:", targetDate);
 
-  // TODO: 実装
-  // 1. Fitbit トークンを Supabase から取得
-  // 2. トークンの有効期限を確認、必要なら更新
-  // 3. 睡眠・食事・運動データを取得
-  // 4. データを Supabase に保存
-  // 5. 評価を計算
-  // 6. AI コメントを生成
-  // 7. Slack に通知
+  // 1. 有効なトークンで FitbitClient を取得
+  console.log("\n[1/4] Fitbit 認証を確認中...");
+  const client = await getValidFitbitClient();
+  console.log("認証 OK");
 
-  console.log("\n日次バッチ処理が完了しました");
+  // 2. データを取得して Supabase に保存
+  console.log("\n[2/4] Fitbit API からデータを取得中...");
+  const result = await fetchAndSaveData(client, targetDate);
+
+  // 3. 結果を表示
+  console.log("\n[3/4] データ取得結果:");
+  console.log(`  睡眠: ${result.sleep ? "✓" : "✗"}`);
+  console.log(`  食事: ${result.nutrition ? "✓" : "✗"}`);
+  console.log(`  体重: ${result.weight ? "✓" : "✗"}`);
+  console.log(`  運動: ${result.activity ? "✓" : "✗"}`);
+
+  if (result.errors.length > 0) {
+    console.log("\nエラー:");
+    for (const error of result.errors) {
+      console.log(`  - ${error}`);
+    }
+  }
+
+  // 4. 評価・通知 (TODO: Phase 5-6)
+  console.log("\n[4/4] 評価・通知 (未実装)");
+
+  console.log("\n=== 日次バッチ処理が完了しました ===");
 }
 
 main().catch((error) => {

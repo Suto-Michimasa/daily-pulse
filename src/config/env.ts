@@ -20,14 +20,14 @@ export const env = {
     redirectUri: getEnvVar("FITBIT_REDIRECT_URI"),
   },
 
-  // Slack
+  // Slack (Phase 6 で使用)
   slack: {
-    webhookUrl: getEnvVar("SLACK_WEBHOOK_URL"),
+    webhookUrl: getEnvVar("SLACK_WEBHOOK_URL", false),
   },
 
-  // Claude
+  // Claude (Phase 7 で使用)
   anthropic: {
-    apiKey: getEnvVar("ANTHROPIC_API_KEY"),
+    apiKey: getEnvVar("ANTHROPIC_API_KEY", false),
   },
 
   // App Settings
