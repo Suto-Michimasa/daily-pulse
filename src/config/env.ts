@@ -22,7 +22,8 @@ export const env = {
 
   // Slack (Phase 6 で使用)
   slack: {
-    webhookUrl: getEnvVar("SLACK_WEBHOOK_URL", false),
+    botToken: getEnvVar("SLACK_BOT_TOKEN", false),
+    channelId: getEnvVar("SLACK_CHANNEL_ID", false),
   },
 
   // Claude (Phase 7 で使用)

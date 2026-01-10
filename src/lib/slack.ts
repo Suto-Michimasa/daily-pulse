@@ -2,50 +2,50 @@ import { env } from "../config/env.js";
 import type { EvaluationResult } from "../services/evaluator.js";
 import type { Tables } from "../types/database.js";
 
-interface SlackMessage {
-  text: string;
-  blocks?: SlackBlock[];
-}
-
-interface SlackBlock {
-  type: string;
-  text?: {
-    type: string;
-    text: string;
-    emoji?: boolean;
-  };
+interface SlackPostMessageResponse {
+  ok: boolean;
+  error?: string;
+  ts?: string;
+  channel?: string;
 }
 
 /**
- * Slack に通知を送信
+ * Slack に通知を送信（Web API chat.postMessage）
  */
-export async function sendSlackNotification(message: SlackMessage) {
-  if (!env.slack.webhookUrl) {
-    console.log("[Slack] Webhook URL が設定されていないためスキップ");
+export async function sendSlackNotification(text: string) {
+  if (!env.slack.botToken || !env.slack.channelId) {
+    console.log(
+      "[Slack] Bot Token または Channel ID が設定されていないためスキップ"
+    );
     return;
   }
 
-  const response = await fetch(env.slack.webhookUrl, {
+  const response = await fetch("https://slack.com/api/chat.postMessage", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      Authorization: `Bearer ${env.slack.botToken}`,
     },
-    body: JSON.stringify(message),
+    body: JSON.stringify({
+      channel: env.slack.channelId,
+      text,
+    }),
   });
 
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error(
-      `Failed to send Slack notification: ${response.status} - ${error}`
-    );
+  const result = (await response.json()) as SlackPostMessageResponse;
+
+  if (!result.ok) {
+    throw new Error(`Failed to send Slack notification: ${result.error}`);
   }
+
+  return result;
 }
 
 /**
  * シンプルなテキストメッセージを送信
  */
 export async function sendSlackText(text: string) {
-  return sendSlackNotification({ text });
+  return sendSlackNotification(text);
 }
 
 /**
@@ -65,7 +65,7 @@ export async function sendDailySummary(
     nutrition,
     activity
   );
-  await sendSlackNotification({ text: message });
+  await sendSlackNotification(message);
 }
 
 /**
