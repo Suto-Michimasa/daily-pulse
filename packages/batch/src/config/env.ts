@@ -17,7 +17,8 @@ export const env = {
   fitbit: {
     clientId: getEnvVar("FITBIT_CLIENT_ID"),
     clientSecret: getEnvVar("FITBIT_CLIENT_SECRET"),
-    redirectUri: getEnvVar("FITBIT_REDIRECT_URI"),
+    redirectUri: getEnvVar("FITBIT_REDIRECT_URI", false),
+    authWorkerUrl: getEnvVar("FITBIT_AUTH_WORKER_URL", false),
   },
 
   // Slack (Phase 6 で使用)

@@ -1,0 +1,10 @@
+name = "daily-pulse-auth"
+main = "src/index.ts"
+compatibility_date = "2024-09-02"
+
+[vars]
+# 環境変数は wrangler secret で設定
+# FITBIT_CLIENT_ID
+# FITBIT_CLIENT_SECRET
+# SUPABASE_URL
+# SUPABASE_SERVICE_ROLE_KEY

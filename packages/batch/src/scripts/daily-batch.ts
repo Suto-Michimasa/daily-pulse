@@ -11,8 +11,12 @@
  */
 
 import "dotenv/config";
-import { getValidFitbitClient } from "../lib/fitbit/auth.js";
-import { sendDailySummary } from "../lib/slack.js";
+import { env } from "../config/env.js";
+import {
+  FitbitReauthRequiredError,
+  getValidFitbitClient,
+} from "../lib/fitbit/auth.js";
+import { sendDailySummary, sendSlackText } from "../lib/slack.js";
 import {
   getDailyActivitySummary,
   getNutritionLog,
@@ -86,7 +90,19 @@ async function main() {
   console.log("\n=== 日次バッチ処理が完了しました ===");
 }
 
-main().catch((error) => {
+main().catch(async (error) => {
   console.error("日次バッチ処理でエラーが発生しました:", error);
+
+  // 再認証が必要な場合は Slack に通知
+  if (error instanceof FitbitReauthRequiredError) {
+    const authUrl = env.fitbit.authWorkerUrl
+      ? `${env.fitbit.authWorkerUrl}/auth`
+      : "（AUTH_WORKER_URL 未設定）";
+
+    await sendSlackText(
+      `⚠️ *Fitbit 再認証が必要です*\n\n${error.message}\n\n👉 <${authUrl}|こちらから再認証>`
+    );
+  }
+
   process.exit(1);
 });

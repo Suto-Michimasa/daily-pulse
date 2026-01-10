@@ -9,6 +9,16 @@ const FITBIT_TOKEN_URL = "https://api.fitbit.com/oauth2/token";
 const SCOPES = ["sleep", "weight", "activity", "nutrition"].join(" ");
 
 /**
+ * 再認証が必要なエラー
+ */
+export class FitbitReauthRequiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FitbitReauthRequiredError";
+  }
+}
+
+/**
  * Fitbit OAuth 認証 URL を生成
  */
 export function getAuthorizationUrl(): string {
@@ -91,9 +101,7 @@ export async function getValidFitbitClient(): Promise<FitbitClient> {
   const tokens = await getFitbitTokens();
 
   if (!tokens) {
-    throw new Error(
-      "Fitbit tokens not found. Run 'pnpm auth-init' to authenticate."
-    );
+    throw new FitbitReauthRequiredError("Fitbit tokens not found.");
   }
 
   const expiresAt = new Date(tokens.expires_at);
@@ -105,18 +113,24 @@ export async function getValidFitbitClient(): Promise<FitbitClient> {
   if (expiresAt.getTime() - bufferMs <= now.getTime()) {
     console.log("[Auth] Token expired, refreshing...");
 
-    const newTokens = await refreshAccessToken(tokens.refresh_token);
+    try {
+      const newTokens = await refreshAccessToken(tokens.refresh_token);
 
-    await saveFitbitTokens({
-      accessToken: newTokens.access_token,
-      refreshToken: newTokens.refresh_token,
-      expiresAt: new Date(Date.now() + newTokens.expires_in * 1000),
-      fitbitUserId: newTokens.user_id,
-      scope: newTokens.scope,
-    });
+      await saveFitbitTokens({
+        accessToken: newTokens.access_token,
+        refreshToken: newTokens.refresh_token,
+        expiresAt: new Date(Date.now() + newTokens.expires_in * 1000),
+        fitbitUserId: newTokens.user_id,
+        scope: newTokens.scope,
+      });
 
-    console.log("[Auth] Token refreshed successfully");
-    return new FitbitClient(newTokens.access_token);
+      console.log("[Auth] Token refreshed successfully");
+      return new FitbitClient(newTokens.access_token);
+    } catch (error) {
+      throw new FitbitReauthRequiredError(
+        `Token refresh failed: ${error instanceof Error ? error.message : String(error)}`
+      );
+    }
   }
 
   return new FitbitClient(tokens.access_token);
