@@ -11,7 +11,7 @@
     "check:fix": "biome check --write packages",
     "typecheck": "pnpm -r typecheck",
     "worker:dev": "pnpm --filter @daily-pulse/auth-worker dev",
-    "worker:deploy": "pnpm --filter @daily-pulse/auth-worker deploy",
+    "worker:publish": "pnpm --filter @daily-pulse/auth-worker wrangler:deploy",
     "db:push": "supabase db push",
     "db:dump": "pg_dump \"$DATABASE_URL\" --schema-only --schema=public --no-owner --no-privileges -f docs/schema.sql"
   },
