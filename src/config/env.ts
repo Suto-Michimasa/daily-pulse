@@ -10,7 +10,6 @@ export const env = {
   // Supabase
   supabase: {
     url: getEnvVar("SUPABASE_URL"),
-    anonKey: getEnvVar("SUPABASE_ANON_KEY"),
     serviceRoleKey: getEnvVar("SUPABASE_SERVICE_ROLE_KEY"),
   },
 
