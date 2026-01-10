@@ -20,9 +20,6 @@
     "slack",
     "notification"
   ],
-  "author": "",
-  "license": "ISC",
-  "packageManager": "pnpm@10.27.0",
   "engines": {
     "node": ">=20.0.0"
   },
