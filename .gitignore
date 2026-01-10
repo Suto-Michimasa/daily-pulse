@@ -29,3 +29,6 @@ coverage/
 tmp/
 temp/
 *.tmp
+
+# Supabase CLI
+supabase/.temp/

@@ -2,6 +2,9 @@ import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import type { Database, Json, Tables } from "../types/database.js";
 
+/** Supabase PostgREST: レコードが見つからない場合のエラーコード */
+const SUPABASE_NOT_FOUND = "PGRST116";
+
 const supabase = createClient<Database>(
   env.supabase.url,
   env.supabase.serviceRoleKey
@@ -26,7 +29,7 @@ export async function getFitbitTokens(): Promise<Tables<"fitbit_tokens"> | null>
     .single();
 
   if (error) {
-    if (error.code === "PGRST116") return null;
+    if (error.code === SUPABASE_NOT_FOUND) return null;
     throw error;
   }
   return data;
@@ -90,7 +93,7 @@ export async function getSleepLog(
     .single();
 
   if (error) {
-    if (error.code === "PGRST116") return null;
+    if (error.code === SUPABASE_NOT_FOUND) return null;
     throw error;
   }
   return data;
@@ -129,7 +132,7 @@ export async function getNutritionLog(
     .single();
 
   if (error) {
-    if (error.code === "PGRST116") return null;
+    if (error.code === SUPABASE_NOT_FOUND) return null;
     throw error;
   }
   return data;
@@ -186,9 +189,17 @@ export async function saveActivityLog(data: {
   log_id?: number | null;
   raw_data?: Json;
 }): Promise<void> {
-  const { error } = await supabase.from("activity_logs").insert(data);
-
-  if (error) throw error;
+  if (data.log_id != null) {
+    // Fitbit log_id がある場合は upsert で重複防止
+    const { error } = await supabase
+      .from("activity_logs")
+      .upsert(data, { onConflict: "log_id" });
+    if (error) throw error;
+  } else {
+    // log_id がない場合は insert
+    const { error } = await supabase.from("activity_logs").insert(data);
+    if (error) throw error;
+  }
 }
 
 export async function getActivityLogs(
@@ -247,7 +258,7 @@ export async function getDailyActivitySummary(
     .single();
 
   if (error) {
-    if (error.code === "PGRST116") return null;
+    if (error.code === SUPABASE_NOT_FOUND) return null;
     throw error;
   }
   return data;
@@ -281,7 +292,7 @@ export async function getDailySummary(
     .single();
 
   if (error) {
-    if (error.code === "PGRST116") return null;
+    if (error.code === SUPABASE_NOT_FOUND) return null;
     throw error;
   }
   return data;

@@ -16,6 +16,9 @@ CREATE TABLE fitbit_tokens (
   UNIQUE(user_id)
 );
 
+-- RLS 有効化（Service Role Key のみアクセス可能）
+ALTER TABLE fitbit_tokens ENABLE ROW LEVEL SECURITY;
+
 -- 睡眠データ (Fitbit Sleep API based)
 CREATE TABLE sleep_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -74,9 +77,17 @@ CREATE TABLE weight_logs (
   log_id BIGINT,                    -- Fitbit log ID
   -- 生データ保存
   raw_data JSONB,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(date, time)
+  created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- weight_logs: NULL time 対応の部分インデックス
+CREATE UNIQUE INDEX idx_weight_logs_date_with_time
+ON weight_logs(date, time)
+WHERE time IS NOT NULL;
+
+CREATE UNIQUE INDEX idx_weight_logs_date_null_time
+ON weight_logs(date)
+WHERE time IS NULL;
 
 -- 運動データ (Fitbit Activity API based)
 CREATE TABLE activity_logs (
@@ -97,6 +108,14 @@ CREATE TABLE activity_logs (
   raw_data JSONB,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- activity_logs: log_id による重複防止（部分インデックス）
+CREATE UNIQUE INDEX idx_activity_logs_log_id
+ON activity_logs(log_id)
+WHERE log_id IS NOT NULL;
+
+-- activity_logs: 日付検索用インデックス
+CREATE INDEX idx_activity_logs_date ON activity_logs(date);
 
 -- 日次アクティビティサマリー (Fitbit Daily Activity Summary based)
 CREATE TABLE daily_activity_summaries (
@@ -132,14 +151,6 @@ CREATE TABLE daily_summaries (
   created_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(date)
 );
-
--- インデックス
-CREATE INDEX idx_sleep_logs_date ON sleep_logs(date);
-CREATE INDEX idx_nutrition_logs_date ON nutrition_logs(date);
-CREATE INDEX idx_weight_logs_date ON weight_logs(date);
-CREATE INDEX idx_activity_logs_date ON activity_logs(date);
-CREATE INDEX idx_daily_activity_summaries_date ON daily_activity_summaries(date);
-CREATE INDEX idx_daily_summaries_date ON daily_summaries(date);
 
 -- updated_at 自動更新トリガー
 CREATE OR REPLACE FUNCTION update_updated_at()

@@ -12,7 +12,9 @@
     "auth-init": "tsx src/scripts/auth-init.ts",
     "typecheck": "tsc --noEmit",
     "check": "biome check src",
-    "check:fix": "biome check --write src"
+    "check:fix": "biome check --write src",
+    "db:push": "supabase db push",
+    "db:dump": "pg_dump \"$DATABASE_URL\" --schema-only --schema=public --no-owner --no-privileges -f docs/schema.sql"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.11",
