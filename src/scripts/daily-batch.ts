@@ -10,6 +10,7 @@
  * 4. Slack に通知 (TODO: Phase 6)
  */
 
+import "dotenv/config";
 import { getValidFitbitClient } from "../lib/fitbit/auth.js";
 import { fetchAndSaveData } from "../services/data-fetcher.js";
 

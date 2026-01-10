@@ -8,6 +8,7 @@
  * 4. 自動的にコールバックを受け取りトークンを取得
  */
 
+import "dotenv/config";
 import { createServer } from "node:http";
 import { URL } from "node:url";
 import {
