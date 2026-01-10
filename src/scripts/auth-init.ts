@@ -15,6 +15,7 @@ import {
   exchangeCodeForTokens,
   getAuthorizationUrl,
 } from "../lib/fitbit/index.js";
+import { saveFitbitTokens } from "../lib/supabase.js";
 
 async function main() {
   console.log("=== Fitbit OAuth 初回認証 ===\n");
@@ -36,7 +37,19 @@ async function main() {
   console.log("Refresh Token:", `${tokens.refresh_token.substring(0, 20)}...`);
   console.log("Expires In:", tokens.expires_in, "seconds");
   console.log("User ID:", tokens.user_id);
-  console.log("\nこれらのトークンを Supabase に保存してください。");
+
+  // Supabase に保存
+  console.log("\nSupabase にトークンを保存中...");
+  await saveFitbitTokens({
+    accessToken: tokens.access_token,
+    refreshToken: tokens.refresh_token,
+    expiresAt: new Date(Date.now() + tokens.expires_in * 1000),
+    fitbitUserId: tokens.user_id,
+    scope: tokens.scope,
+  });
+
+  console.log("トークンを Supabase に保存しました！");
+  console.log("\nこれで pnpm daily-batch を実行できます。");
 }
 
 function waitForCallback(): Promise<string> {
