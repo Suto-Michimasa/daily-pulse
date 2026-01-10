@@ -2,6 +2,7 @@
   "name": "daily-pulse",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "pnpm@10.27.0",
   "description": "Fitbit健康データ可視化・Slack通知システム",
   "scripts": {
     "daily-batch": "pnpm --filter @daily-pulse/batch daily-batch",
