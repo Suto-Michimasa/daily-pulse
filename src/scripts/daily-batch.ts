@@ -7,12 +7,14 @@
  * 1. Fitbit API からデータ取得
  * 2. データを Supabase に保存
  * 3. 評価ロジックを適用
- * 4. Slack に通知 (TODO: Phase 6)
+ * 4. Slack に通知
  */
 
 import "dotenv/config";
 import { getValidFitbitClient } from "../lib/fitbit/auth.js";
+import { sendDailySummary } from "../lib/slack.js";
 import {
+  getDailyActivitySummary,
   getNutritionLog,
   getSleepLog,
   saveDailySummary,
@@ -53,6 +55,7 @@ async function main() {
   console.log("\n[3/4] 評価を計算中...");
   const sleepLog = await getSleepLog(targetDate);
   const nutritionLog = await getNutritionLog(targetDate);
+  const activitySummary = await getDailyActivitySummary(targetDate);
 
   const evaluation = evaluateDaily(sleepLog, nutritionLog);
 
@@ -65,11 +68,20 @@ async function main() {
     date: targetDate,
     sleep_rating: evaluation.sleepRating,
     nutrition_rating: evaluation.nutritionRating,
+    notified_at: new Date().toISOString(),
   });
   console.log("\n評価を保存しました");
 
-  // 4. Slack 通知 (TODO: Phase 6)
-  console.log("\n[4/4] Slack 通知 (未実装)");
+  // 4. Slack 通知
+  console.log("\n[4/4] Slack に通知中...");
+  await sendDailySummary(
+    targetDate,
+    evaluation,
+    sleepLog,
+    nutritionLog,
+    activitySummary
+  );
+  console.log("通知完了");
 
   console.log("\n=== 日次バッチ処理が完了しました ===");
 }
