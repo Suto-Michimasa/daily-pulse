@@ -1,29 +1,21 @@
 {
   "name": "daily-pulse",
   "version": "1.0.0",
+  "private": true,
   "description": "Fitbit健康データ可視化・Slack通知システム",
-  "type": "module",
   "scripts": {
-    "build": "tsc",
-    "dev": "tsx watch src/index.ts",
-    "start": "node dist/index.js",
-    "daily-batch": "tsx src/scripts/daily-batch.ts",
-    "weekly-batch": "tsx src/scripts/weekly-batch.ts",
-    "auth-init": "tsx src/scripts/auth-init.ts",
-    "typecheck": "tsc --noEmit",
-    "check": "biome check src",
-    "check:fix": "biome check --write src",
+    "daily-batch": "pnpm --filter @daily-pulse/batch daily-batch",
+    "weekly-batch": "pnpm --filter @daily-pulse/batch weekly-batch",
+    "auth-init": "pnpm --filter @daily-pulse/batch auth-init",
+    "check": "biome check packages",
+    "check:fix": "biome check --write packages",
+    "typecheck": "pnpm -r typecheck",
+    "worker:dev": "pnpm --filter @daily-pulse/auth-worker dev",
+    "worker:publish": "pnpm --filter @daily-pulse/auth-worker wrangler:deploy",
     "db:push": "supabase db push",
     "db:dump": "pg_dump \"$DATABASE_URL\" --schema-only --schema=public --no-owner --no-privileges -f docs/schema.sql"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.11",
-    "@types/node": "^25.0.3",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.89.0",
-    "dotenv": "^17.2.3"
+    "@biomejs/biome": "^2.3.11"
   }
 }
