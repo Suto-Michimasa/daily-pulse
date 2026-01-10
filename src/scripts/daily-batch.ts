@@ -6,13 +6,19 @@
  * 処理内容:
  * 1. Fitbit API からデータ取得
  * 2. データを Supabase に保存
- * 3. 評価ロジックを適用 (TODO: Phase 5)
+ * 3. 評価ロジックを適用
  * 4. Slack に通知 (TODO: Phase 6)
  */
 
 import "dotenv/config";
 import { getValidFitbitClient } from "../lib/fitbit/auth.js";
+import {
+  getNutritionLog,
+  getSleepLog,
+  saveDailySummary,
+} from "../lib/supabase.js";
 import { fetchAndSaveData } from "../services/data-fetcher.js";
+import { evaluateDaily } from "../services/evaluator.js";
 
 async function main() {
   console.log("=== 日次バッチ処理 ===\n");
@@ -30,8 +36,7 @@ async function main() {
   console.log("\n[2/4] Fitbit API からデータを取得中...");
   const result = await fetchAndSaveData(client, targetDate);
 
-  // 3. 結果を表示
-  console.log("\n[3/4] データ取得結果:");
+  console.log("\nデータ取得結果:");
   console.log(`  睡眠: ${result.sleep ? "✓" : "✗"}`);
   console.log(`  食事: ${result.nutrition ? "✓" : "✗"}`);
   console.log(`  体重: ${result.weight ? "✓" : "✗"}`);
@@ -44,8 +49,27 @@ async function main() {
     }
   }
 
-  // 4. 評価・通知 (TODO: Phase 5-6)
-  console.log("\n[4/4] 評価・通知 (未実装)");
+  // 3. 評価ロジックを適用
+  console.log("\n[3/4] 評価を計算中...");
+  const sleepLog = await getSleepLog(targetDate);
+  const nutritionLog = await getNutritionLog(targetDate);
+
+  const evaluation = evaluateDaily(sleepLog, nutritionLog);
+
+  console.log("\n評価結果:");
+  console.log(`  睡眠: ${evaluation.sleepRating ?? "データなし"}`);
+  console.log(`  食事: ${evaluation.nutritionRating}`);
+
+  // 評価結果を保存
+  await saveDailySummary({
+    date: targetDate,
+    sleep_rating: evaluation.sleepRating,
+    nutrition_rating: evaluation.nutritionRating,
+  });
+  console.log("\n評価を保存しました");
+
+  // 4. Slack 通知 (TODO: Phase 6)
+  console.log("\n[4/4] Slack 通知 (未実装)");
 
   console.log("\n=== 日次バッチ処理が完了しました ===");
 }
