@@ -5,8 +5,7 @@
  * 1. pnpm auth-init を実行
  * 2. 表示された URL をブラウザで開く
  * 3. Fitbit でログイン・認可
- * 4. リダイレクト URL のコードをコピー
- * 5. コンソールにコードを入力
+ * 4. 自動的にコールバックを受け取りトークンを取得
  */
 
 import { createServer } from "node:http";

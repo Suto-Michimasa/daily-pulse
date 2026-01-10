@@ -28,7 +28,9 @@ export async function sendSlackNotification(message: SlackMessage) {
 
   if (!response.ok) {
     const error = await response.text();
-    throw new Error(`Failed to send Slack notification: ${error}`);
+    throw new Error(
+      `Failed to send Slack notification: ${response.status} - ${error}`
+    );
   }
 }
 
