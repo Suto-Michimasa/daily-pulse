@@ -1,3 +1,8 @@
+import { config } from "dotenv";
+
+// ローカル実行時は ../../.env から読み込む（GitHub Actions では環境変数が設定済み）
+config({ path: "../../.env" });
+
 function getEnvVar(name: string, required = true): string {
   const value = process.env[name];
   if (required && !value) {

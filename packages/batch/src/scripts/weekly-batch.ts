@@ -9,8 +9,6 @@
  * 3. Slack に週次レポートを通知
  */
 
-import "dotenv/config";
-
 // TODO: Phase 7 で実装
 
 async function main() {

@@ -84,13 +84,14 @@ app.get("/callback", async (c) => {
 
   const { error: dbError } = await supabase.from("fitbit_tokens").upsert(
     {
+      user_id: "default",
       fitbit_user_id: tokens.user_id,
       access_token: tokens.access_token,
       refresh_token: tokens.refresh_token,
       expires_at: expiresAt.toISOString(),
       scope: tokens.scope,
     },
-    { onConflict: "fitbit_user_id" }
+    { onConflict: "user_id" }
   );
 
   if (dbError) {

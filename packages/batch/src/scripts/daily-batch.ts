@@ -10,7 +10,6 @@
  * 4. Slack に通知
  */
 
-import "dotenv/config";
 import { env } from "../config/env.js";
 import {
   FitbitReauthRequiredError,
