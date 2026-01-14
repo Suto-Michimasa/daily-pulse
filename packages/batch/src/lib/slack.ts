@@ -56,14 +56,16 @@ export async function sendDailySummary(
   evaluation: EvaluationResult,
   sleep: Tables<"sleep_logs"> | null,
   nutrition: Tables<"nutrition_logs"> | null,
-  activity: Tables<"daily_activity_summaries"> | null
+  activity: Tables<"daily_activity_summaries"> | null,
+  weight: Tables<"weight_logs"> | null
 ) {
   const message = formatDailySummary(
     date,
     evaluation,
     sleep,
     nutrition,
-    activity
+    activity,
+    weight
   );
   await sendSlackNotification(message);
 }
@@ -76,7 +78,8 @@ function formatDailySummary(
   evaluation: EvaluationResult,
   sleep: Tables<"sleep_logs"> | null,
   nutrition: Tables<"nutrition_logs"> | null,
-  activity: Tables<"daily_activity_summaries"> | null
+  activity: Tables<"daily_activity_summaries"> | null,
+  weight: Tables<"weight_logs"> | null
 ): string {
   const lines: string[] = [];
 
@@ -127,6 +130,24 @@ function formatDailySummary(
   if (activity) {
     const steps = activity.steps?.toLocaleString() ?? "−";
     lines.push(`  ${steps} 歩`);
+  } else {
+    lines.push("  データなし");
+  }
+  lines.push("");
+
+  // 体重
+  lines.push("*⚖️ 体重*");
+  if (weight?.weight) {
+    const weightKg = Number(weight.weight).toFixed(1);
+    const bmi = weight.bmi ? Number(weight.bmi).toFixed(1) : null;
+    const fatPercent = weight.fat_percent
+      ? Number(weight.fat_percent).toFixed(1)
+      : null;
+
+    let weightLine = `  ${weightKg}kg`;
+    if (bmi) weightLine += ` / BMI ${bmi}`;
+    if (fatPercent) weightLine += ` / 体脂肪率 ${fatPercent}%`;
+    lines.push(weightLine);
   } else {
     lines.push("  データなし");
   }

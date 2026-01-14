@@ -20,6 +20,7 @@ import {
   getDailyActivitySummary,
   getNutritionLog,
   getSleepLog,
+  getWeightLogs,
   saveDailySummary,
 } from "../lib/supabase.js";
 import { fetchAndSaveData } from "../services/data-fetcher.js";
@@ -59,6 +60,9 @@ async function main() {
   const sleepLog = await getSleepLog(targetDate);
   const nutritionLog = await getNutritionLog(targetDate);
   const activitySummary = await getDailyActivitySummary(targetDate);
+  const weightLogs = await getWeightLogs(targetDate);
+  // 体重は最新のものを使用（複数計測がある場合）
+  const latestWeight = weightLogs.length > 0 ? weightLogs[weightLogs.length - 1] : null;
 
   const evaluation = evaluateDaily(sleepLog, nutritionLog);
 
@@ -82,7 +86,8 @@ async function main() {
     evaluation,
     sleepLog,
     nutritionLog,
-    activitySummary
+    activitySummary,
+    latestWeight
   );
   console.log("通知完了");
 
